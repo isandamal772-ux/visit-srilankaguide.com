@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>Visit Sri Lanka | Standalone Premium Tourism Portal & Planner</title>
+    <meta name="description" content="All-in-one standalone interactive guide to Sri Lanka. Plan your trip, explore top waterfalls, beaches, and wildlife, and read nomadic reviews." />
+
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Space Grotesk', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+    <!-- React and Babel Standalone CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Lucide Icons Library (loaded through script, we'll render SVGs or use SVG paths in code directly for zero dependency) -->
+    <style>
+      /* Smooth transitions */
+      * {
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 200ms;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #334155;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-950 min-h-screen">
+    
+    <!-- React Root Entry -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      // ==========================================
+      // EMBEDDED REALISTIC PORTAL DATA SET
+      // ==========================================
+      const PLACES_DATA = [
+        {
+          id: "wf-ramboda",
+          name: "Ramboda Falls",
+          category: "WATERFALLS",
+          location: "Pussellawa, Nuwara Eliya",
+          rating: 4.8,
+          reviewsCount: 1420,
+          description: "One of the most scenic waterfalls in the Nuwara Eliya district, cascading down a majestic multi-tiered rock cliff amidst lush greenery.",
+          entranceFee: "$2 (approx. 600 LKR)",
+          bestTime: "December to April",
+          imageUrls: ["https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Visit in the morning between 8 AM and 11 AM for clear overhead lighting.", "Wear sturdy non-slip hiking shoes as the spray makes the stairs damp."]
+        },
+        {
+          id: "wf-diyaluma",
+          name: "Diyaluma Falls",
+          category: "WATERFALLS",
+          location: "Koslanda, Wellawaya",
+          rating: 4.9,
+          reviewsCount: 2280,
+          description: "A breathtaking world-famous waterfall offering natural infinity pools at the upper precipice, ideal for cliff-jumping and swimming.",
+          entranceFee: "Free (Guide recommended)",
+          bestTime: "September to May",
+          imageUrls: ["https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Trek from the Makaldenya junction (upper side) rather than hiking up from the bridge.", "Do not swim near the absolute edge during high water currents."]
+        },
+        {
+          id: "bc-mirissa",
+          name: "Mirissa Beach",
+          category: "BEACHES",
+          location: "Mirissa, Southern Coast",
+          rating: 4.8,
+          reviewsCount: 3120,
+          description: "A crescent-shaped golden sand beach famous for sunset surf spots, whale watching excursions, and the instagrammable Coconut Tree Hill.",
+          entranceFee: "Free",
+          bestTime: "November to April",
+          imageUrls: ["https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Walk to Coconut Tree Hill early around 6:30 AM to avoid crowds.", "Book carbon-conscious whale watching boats with local crew."]
+        },
+        {
+          id: "bc-hikkaduwa",
+          name: "Hikkaduwa Marine Sanctuary",
+          category: "BEACHES",
+          location: "Hikkaduwa, Galle District",
+          rating: 4.6,
+          reviewsCount: 1850,
+          description: "A vibrant biodiversity hotspot home to shallow coral reefs, wild sea turtles feeding on the shore, and active surfing bars.",
+          entranceFee: "Free",
+          bestTime: "October to April",
+          imageUrls: ["https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Observe sea turtles respectfully without touching or obstructing their path to the water.", "Snorkel before noon when sea visibility is exceptionally clear."]
+        },
+        {
+          id: "hr-sigiriya",
+          name: "Sigiriya Lion Rock",
+          category: "HERITAGE",
+          location: "Dambulla, Matale District",
+          rating: 4.9,
+          reviewsCount: 5400,
+          description: "An ancient sky fortress and palace complex constructed on top of a massive 200-meter-tall granite column, filled with historical frescoes.",
+          entranceFee: "$30 per person",
+          bestTime: "January to April",
+          imageUrls: ["https://images.unsplash.com/photo-1588598126707-167bb336599b?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Climb at 7:00 AM before the tropical heat rises.", "Visit the museum complex first to appreciate the ancient irrigation gardens."]
+        },
+        {
+          id: "sf-yala",
+          name: "Yala National Park",
+          category: "SAFARI",
+          location: "Hambantota, Southeast Region",
+          rating: 4.8,
+          reviewsCount: 4100,
+          description: "World-class wildlife reserve boasting one of the highest leopard densities on Earth alongside massive elephant herds and tropical birds.",
+          entranceFee: "$25 (plus jeep hire)",
+          bestTime: "February to June (Dry season)",
+          imageUrls: ["https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Book high-clearance open jeeps and go in the early afternoon session.", "Pack high efficiency dust filters or bandana masks for dry forest trails."]
+        },
+        {
+          id: "mt-ellarock",
+          name: "Ella Rock & Nine Arch Bridge",
+          category: "MOUNTAINS",
+          location: "Ella town, Hill Country",
+          rating: 4.9,
+          reviewsCount: 2900,
+          description: "Famous highland trails leading across colonial tea estates, pine woods, and the spectacular 100-year-old railway viaduct.",
+          entranceFee: "Free",
+          bestTime: "All year round",
+          imageUrls: ["https://images.unsplash.com/photo-1545167622-3a6ac756afa4?auto=format&fit=crop&w=800&q=80"],
+          tips: ["Trek carefully along train tracks; always check local morning train timetables first."]
+        }
+      ];
+
+      const HOTELS_DATA = [
+        {
+          id: "ht-9arch",
+          name: "The Grand Nine Arch Retreat",
+          location: "Ella Gap Woods, Ella",
+          rating: 4.9,
+          priceRange: "$$$",
+          description: "Breathtaking floor-to-ceiling glass balconies looking directly over the historical tea estate train bridge. Beautiful quiet luxury.",
+          amenities: ["Tea Estate Spa", "Private Infinity Pool", "Highland Dining Rooms", "Complimentary Hiking Guides"]
+        },
+        {
+          id: "ht-mirissa",
+          name: "Mirissa Palm Ocean Villa",
+          location: "Coconut Hill Road, Mirissa",
+          rating: 4.8,
+          priceRange: "$$",
+          description: "Vibrant seafront boutique resort centered in a coconut grove. Walk directly onto the golden sand under quiet tropical stars.",
+          amenities: ["Surf Coaching Studio", "Daily King Coconut Bar", "Organic Kitchen", "Sunrise Sea Yoga"]
+        }
+      ];
+
+      const RESTAURANTS_DATA = [
+        {
+          id: "rt-kandy",
+          name: "The Spice Pavilion Restaurant",
+          location: "Temple View Street, Kandy",
+          rating: 4.8,
+          priceRange: "$$",
+          description: "Famous local heritage restaurant showcasing authentic 10-curry claypot feasts, fresh coconut sambol, and sweet honeyhoppers.",
+          specialties: ["Signature Black Pork Curry", "Claypot Red Rice Banquet", "Coconut Sambol Trio"]
+        }
+      ];
+
+      const STATIC_PHOTOS = [
+        { id: "p1", place: "Sigiriya Lion Rock", author: "Hervé F.", url: "https://images.unsplash.com/photo-1588598126707-167bb336599b?auto=format&fit=crop&w=400&q=80", desc: "Drone captures of the historical royal stronghold." },
+        { id: "p2", place: "Ella Train Bridge", author: "Yuki S.", url: "https://images.unsplash.com/photo-1545167622-3a6ac756afa4?auto=format&fit=crop&w=400&q=80", desc: "Classic mountain train crossing deep tea terraces." },
+        { id: "p3", place: "Mirissa Palmtree Hill", author: "Elena R.", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80", desc: "Sunset framing coconut fronds over the warm ocean." },
+        { id: "p4", place: "Diyaluma Infinity Basin", author: "Alex K.", url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80", desc: "Spectacular vertical bath spots deep in highland cliffs." }
+      ];
+
+      // ==========================================
+      // APPLICATION COMPONENT
+      // ==========================================
+      function App() {
+        const [darkMode, setDarkMode] = useState(true);
+        const [activeTab, setActiveTab] = useState("explore");
+        const [selectedCategory, setSelectedCategory] = useState("ALL");
+        const [searchQuery, setSearchQuery] = useState("");
+        const [favorites, setFavorites] = useState([]);
+        const [userReviews, setUserReviews] = useState([]);
+        
+        // Planner State
+        const [plannerDays, setPlannerDays] = useState(5);
+        const [plannerFocus, setPlannerFocus] = useState("ADVENTURE");
+        const [plannerPlan, setPlannerPlan] = useState(null);
+
+        // Modal State
+        const [selectedPlace, setSelectedPlace] = useState(null);
+        const [selectedHotel, setSelectedHotel] = useState(null);
+
+        // Review Form State
+        const [reviewPlace, setReviewPlace] = useState("");
+        const [reviewUser, setReviewUser] = useState("");
+        const [reviewStars, setReviewStars] = useState(5);
+        const [reviewComment, setReviewComment] = useState("");
+
+        // Simulated Chat Assistant State
+        const [chatOpen, setChatOpen] = useState(false);
+        const [chatMessages, setChatMessages] = useState([
+          { role: "bot", text: "Ayubowan! 🇱🇰 Welcome to the Ceylon Standalone Guide. Ask me anything about waterfalls, leopard safaris, eVisa ETA procedures, or local food!" }
+        ]);
+        const [chatInput, setChatInput] = useState("");
+
+        // Apply dark mode on mount & change
+        useEffect(() => {
+          const root = document.documentElement;
+          if (darkMode) {
+            root.classList.add("dark");
+          } else {
+            root.classList.remove("dark");
+          }
+        }, [darkMode]);
+
+        // Filter and Search Logic
+        const filteredPlaces = useMemo(() => {
+          return PLACES_DATA.filter(place => {
+            const matchesCategory = selectedCategory === "ALL" || place.category === selectedCategory;
+            const matchesSearch = place.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                  place.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                  place.description.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesCategory && matchesSearch;
+          });
+        }, [selectedCategory, searchQuery]);
+
+        // Toggle Favorites
+        const toggleFavorite = (id) => {
+          if (favorites.includes(id)) {
+            setFavorites(favorites.filter(f => f !== id));
+          } else {
+            setFavorites([...favorites, id]);
+          }
+        };
+
+        // Handle Itinerary Planner Build
+        const generateItinerary = () => {
+          const adventureActivities = [
+            ["Early hike up Ella Rock", "Track leopards in Yala Block 1", "Bathe in Ramboda tier two falls"],
+            ["Swim upper Diyaluma rock pools", "Snorkel around Hikkaduwa coral reefs", "Climb 1200 metal steps at Sigiriya Lion Rock"],
+            ["Learn surfing at Mirissa Coast", "Hike through wild forest path to Bambarakanda base", "Trek Ceylon's Horton Plains loop"],
+            ["Whitewater rafting in Kitulgala", "Sunrise birdwatching on highland peaks", "Village bicycle path exploring Kandy outskirts"],
+            ["Scenic Ella-Kandy mountain train photography", "Stroll Galle colonial Dutch lighthouse ramparts", "Premium Sri Lankan dark tea tasting session"]
+          ];
+
+          const beachActivities = [
+            ["Sunbathing at Mirissa shore", "Sunset walk near Mirissa Coconut tree hill", "Surf introduction at Weligama coast"],
+            ["Turtle watching at Hikkaduwa beach", "Seafood coastal banquet in Galle Fort", "Whale watching catamaran excursion"],
+            ["Snorkeling shallow waters", "Tropical juice tasting at roadside beach shacks", "Relax with reading and beach hammocks"],
+            ["Coastal drone photography", "Pristine beach beachcombing during dawn", "Galle colonial clock tower stroll"]
+          ];
+
+          const selectedActivities = plannerFocus === "ADVENTURE" ? adventureActivities : beachActivities;
+          
+          const plan = Array.from({ length: plannerDays }, (_, i) => {
+            const dayNum = i + 1;
+            const actIdx = i % selectedActivities.length;
+            const tasks = selectedActivities[actIdx % selectedActivities.length];
+            return {
+              day: dayNum,
+              morning: tasks[0],
+              afternoon: tasks[1],
+              evening: tasks[2]
+            };
+          });
+
+          setPlannerPlan(plan);
+        };
+
+        // Submit Dynamic Guest Review
+        const submitReview = (e) => {
+          e.preventDefault();
+          if (!reviewUser || !reviewComment || !reviewPlace) {
+            alert("Please fill in target place, tourist name, and comments!");
+            return;
+          }
+          const newReview = {
+            id: `usr-${Date.now()}`,
+            placeName: reviewPlace,
+            userName: reviewUser,
+            rating: parseInt(reviewStars),
+            comment: reviewComment,
+            date: new Date().toLocaleDateString()
+          };
+          setUserReviews([newReview, ...userReviews]);
+          setReviewComment("");
+          alert(`Broadcasting success! Thank you for sharing your experience about ${reviewPlace}.`);
+        };
+
+        // Chatbot responding mechanism
+        const triggerChatResponse = (userInput) => {
+          const text = userInput.toLowerCase();
+          let reply = "I am a local digital companion. For detailed queries about " + userInput + ", please explore our specialized tabs, consult emergency tips, or visit in Ella, Sigiriya and Galle.";
+          
+          if (text.includes("hello") || text.includes("hi") || text.includes("hey")) {
+            reply = "Ayubowan! 🇱🇰 Sending you warm greetings from Colombo. How can I help you plan your journey through our golden beaches and high cloud forests today?";
+          } else if (text.includes("waterfall") || text.includes("falls")) {
+            reply = "Sri Lanka is packed with waterfalls! Our tallest is Bambarakanda (263m), and the most famous are Ramboda Falls in Nuwara Eliya and Diyaluma Falls (which features natural plunge pools on top).";
+          } else if (text.includes("sigiriya") || text.includes("lion rock") || text.includes("heritage")) {
+            reply = "Sigiriya is the peak highlight of Sri Lanka! It is a massive 200m column of granite featuring beautifully painted murals and water gardens. Trek starting at 7:00 AM to beat the tropical sun!";
+          } else if (text.includes("beach") || text.includes("mirissa") || text.includes("surf")) {
+            reply = "Mirissa on the southern coast is perfect for whale watching, golden sunsets and visiting Coconut Tree Hill. Hikkaduwa has amazing live corals and friendly wild turtles feeding on the shallow beach!";
+          } else if (text.includes("train") || text.includes("ella") || text.includes("nine arch")) {
+            reply = "The Kandy-to-Ella train ride is voted one of the most scenic journeys globally! You passes emerald high-altitude tea valleys, misty pine tunnels, and the historic 100-year-old Nine Arch Bridge.";
+          } else if (text.includes("visa") || text.includes("eta") || text.includes("entry")) {
+            reply = "Almost all visitors need an eVisa (ETA) before arriving in Sri Lanka. It is usually valid for 30 or 60 days. Apply beforehand on the official government site and carry a copy with you!";
+          } else if (text.includes("food") || text.includes("curry") || text.includes("eat")) {
+            reply = "Delicacies you must try: Spicy Rice and Curry (usually in multiple claypots), Kottu Roti, and Hoppers (savory coconut pancakes). Wash it down with a sweet, golden King Coconut!";
+          }
+
+          setChatMessages(prev => [...prev, { role: "bot", text: reply }]);
+        };
+
+        const handleSendChatMessage = (e) => {
+          e.preventDefault();
+          if (!chatInput.trim()) return;
+          const userMsg = chatInput;
+          setChatMessages(prev => [...prev, { role: "user", text: userMsg }]);
+          setChatInput("");
+          setTimeout(() => {
+            triggerChatResponse(userMsg);
+          }, 600);
+        };
+
+        return (
+          <div className="flex flex-col min-h-screen">
+            
+            {/* ==================== PORTAL HEADER ==================== */}
+            <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-emerald-600 p-2 rounded-xl text-white">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h1 className="font-display font-bold text-lg md:text-xl tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                      VISIT SRI LANKA <span className="text-emerald-505 text-xs bg-emerald-500/10 dark:bg-emerald-500/20 px-2 py-0.5 rounded text-emerald-600 dark:text-emerald-400">STANDALONE</span>
+                    </h1>
+                    <span className="text-[10px] text-slate-400 hidden sm:block tracking-widest font-mono">OFFICIAL TOURISM PORTAL COMPANION</span>
+                  </div>
+                </div>
+
+                {/* Main Tabs Navigation */}
+                <nav className="hidden lg:flex items-center gap-2 text-sm font-medium">
+                  <button 
+                    onClick={() => setActiveTab("explore")}
+                    className={`px-3.5 py-2 rounded-lg cursor-pointer ${activeTab === "explore" ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+                  >
+                    ⛰️ Explore
+                  </button>
+                  <button 
+                    onClick={() => { setActiveTab("planner"); generateItinerary(); }}
+                    className={`px-3.5 py-2 rounded-lg cursor-pointer ${activeTab === "planner" ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+                  >
+                    🗓️ Custom Planner
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab("reviews")}
+                    className={`px-3.5 py-2 rounded-lg cursor-pointer ${activeTab === "reviews" ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+                  >
+                    💬 Guest Logs
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab("tips")}
+                    className={`px-3.5 py-2 rounded-lg cursor-pointer ${activeTab === "tips" ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+                  >
+                    🛂 Travel Tips & eVisa
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab("blog")}
+                    className={`px-3.5 py-2 rounded-lg cursor-pointer ${activeTab === "blog" ? "bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
+                  >
+                    📖 Blog
+                  </button>
+                </nav>
+
+                {/* Dark Mode toggle & Wishlist stat */}
+                <div className="flex items-center gap-3">
+                  <div className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-3 py-1.5 rounded-full text-xs font-mono font-bold flex items-center gap-1">
+                    ❤️ Favorites ({favorites.length})
+                  </div>
+                  <button 
+                    onClick={() => setDarkMode(!darkMode)}
+                    className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-205 dark:border-slate-705 text-slate-700 dark:text-slate-300 cursor-pointer"
+                    title="Toggle Dark Mode"
+                  >
+                    {darkMode ? "🌞" : "🌙"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Smaller tablet/mobile navigation bar */}
+              <div className="flex lg:hidden bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 items-center justify-around py-2.5 px-2 text-xs font-medium">
+                <button 
+                  onClick={() => setActiveTab("explore")}
+                  className={`flex flex-col items-center gap-1 ${activeTab === "explore" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`}
+                >
+                  <span>⛰️</span>
+                  <span>Explore</span>
+                </button>
+                <button 
+                  onClick={() => { setActiveTab("planner"); generateItinerary(); }}
+                  className={`flex flex-col items-center gap-1 ${activeTab === "planner" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`}
+                >
+                  <span>🗓️</span>
+                  <span>Planner</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab("reviews")}
+                  className={`flex flex-col items-center gap-1 ${activeTab === "reviews" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`}
+                >
+                  <span>💬</span>
+                  <span>Guest Logs</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab("tips")}
+                  className={`flex flex-col items-center gap-1 ${activeTab === "tips" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500"}`}
+                >
+                  <span>🛂</span>
+                  <span>eVisa</span>
+                </button>
+              </div>
+            </header>
+
+            {/* ==================== PORTAL HERO BANNER ==================== */}
+            <section className="relative overflow-hidden bg-slate-900 text-white py-16 md:py-24">
+              <div className="absolute inset-0 z-0 opacity-40">
+                <img 
+                  src="https://images.unsplash.com/photo-1588598126707-167bb336599b?auto=format&fit=crop&w=1600&q=80" 
+                  className="w-full h-full object-cover" 
+                  alt="Ceylon Banner background" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900 to-transparent"></div>
+              </div>
+
+              <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 space-y-6">
+                <div className="max-w-2xl space-y-3">
+                  <span className="text-emerald-400 font-mono text-xs uppercase tracking-widest block font-bold">
+                    🇱🇰 2026 OFFICIAL TOURISM CAMPAIGN - PARADISE FOUND
+                  </span>
+                  <h2 className="text-3xl md:text-5xl font-display font-bold tracking-tight leading-none text-white">
+                    Unlock the Secrets of Ceylon's Wild Ecosystems
+                  </h2>
+                  <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                    Plan your scenic routes across 30+ mountains, spectacular waterfalls, coastal marine sanctuaries, and luxury heritage hotels with our interactive standalone toolkit.
+                  </p>
+                </div>
+
+                {/* Hero Search input */}
+                <div className="max-w-xl flex flex-col sm:flex-row gap-2 bg-white/10 p-2 rounded-2xl backdrop-blur-md border border-white/20">
+                  <div className="flex-1 flex items-center gap-2 px-3 text-slate-800 dark:text-white">
+                    <span>🔍</span>
+                    <input 
+                      type="text" 
+                      placeholder="Search waterfalls, beaches, hotels..." 
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        if (activeTab !== "explore") setActiveTab("explore");
+                      }}
+                      className="bg-transparent w-full border-none outline-none text-sm text-white placeholder-slate-355"
+                    />
+                  </div>
+                  <button className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2 px-5 rounded-xl text-sm transition-colors cursor-pointer">
+                    Search Now
+                  </button>
+                </div>
+
+                {/* Rapid tags */}
+                <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                  <span>Popular:</span>
+                  <button onClick={() => { setSearchQuery("Ramboda"); setActiveTab("explore"); }} className="underline hover:text-white">Ramboda Falls</button>
+                  <span>•</span>
+                  <button onClick={() => { setSearchQuery("Sigiriya"); setActiveTab("explore"); }} className="underline hover:text-white">Sigiriya Rock</button>
+                  <span>•</span>
+                  <button onClick={() => { setSearchQuery("Mirissa"); setActiveTab("explore"); }} className="underline hover:text-white">Mirissa Beach</button>
+                  <span>•</span>
+                  <button onClick={() => { setSearchQuery("Yala"); setActiveTab("explore"); }} className="underline hover:text-white">Yala Safari</button>
+                </div>
+              </div>
+            </section>
+
+            {/* ==================== PORTAL BODY MAIN CONTENT ==================== */}
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 py-10">
+              
+              {/* ------------ TAB 1: EXPLORE PARADISES ------------ */}
+              {activeTab === "explore" && (
+                <div className="space-y-8">
+                  
+                  {/* Category Selection Filter */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {[
+                        { id: "ALL", label: "🌍 All Paradises" },
+                        { id: "WATERFALLS", label: "💧 Waterfalls" },
+                        { id: "BEACHES", label: "🏖️ Beaches" },
+                        { id: "HERITAGE", label: "🏛️ Heritage Sites" },
+                        { id: "SAFARI", label: "🐆 Safari Parks" },
+                        { id: "MOUNTAINS", label: "⛰️ Mountains" }
+                      ].map(cat => (
+                        <button
+                          key={cat.id}
+                          onClick={() => setSelectedCategory(cat.id)}
+                          className={`px-4 py-2 rounded-full text-xs font-semibold cursor-pointer border ${selectedCategory === cat.id ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"}`}
+                        >
+                          {cat.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="text-xs text-slate-500 font-mono bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-850 px-3 py-1.5 rounded-xl">
+                      Showing <span className="font-bold text-slate-800 dark:text-white">{filteredPlaces.length}</span> destinations
+                    </div>
+                  </div>
+
+                  {/* Destinations Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredPlaces.map(place => (
+                      <div 
+                        key={place.id}
+                        className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/50 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                      >
+                        {/* Card Image banner */}
+                        <div className="h-48 relative overflow-hidden bg-slate-200">
+                          <img 
+                            src={place.imageUrls[0]} 
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" 
+                            alt={place.name} 
+                          />
+                          <span className="absolute top-3 left-3 bg-slate-950/70 backdrop-blur-md text-[10px] text-white font-mono px-2.5 py-1 rounded-full uppercase tracking-wider">
+                            {place.category}
+                          </span>
+                          <button
+                            onClick={() => toggleFavorite(place.id)}
+                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-850 flex items-center justify-center text-red-500"
+                            title="Add to Wishlist"
+                          >
+                            {favorites.includes(place.id) ? "❤️" : "🤍"}
+                          </button>
+                        </div>
+
+                        {/* Card Body */}
+                        <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs text-slate-400">
+                              <span className="flex items-center gap-1">📍 {place.location}</span>
+                              <span className="font-semibold text-amber-500">★ {place.rating}</span>
+                            </div>
+                            <h3 className="font-display font-bold text-lg text-slate-900 dark:text-white group-hover:text-emerald-500">
+                              {place.name}
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                              {place.description}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-3 text-xs">
+                            <span className="font-mono text-slate-400">Fee: <strong className="text-slate-700 dark:text-slate-300">{place.entranceFee}</strong></span>
+                            <button
+                              onClick={() => setSelectedPlace(place)}
+                              className="bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white px-3.5 py-1.5 rounded-xl cursor-pointer text-slate-700 dark:text-slate-300 font-semibold transition-all"
+                            >
+                              Quick Look ↗
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {filteredPlaces.length === 0 && (
+                      <div className="col-span-full py-16 text-center space-y-3">
+                        <span className="text-4xl text-slate-400">🍃</span>
+                        <h4 className="text-sm font-bold text-slate-500">No destinations match your query</h4>
+                        <button 
+                          onClick={() => { setSearchQuery(""); setSelectedCategory("ALL"); }}
+                          className="text-xs text-emerald-600 underline font-semibold cursor-pointer"
+                        >
+                          Reset Filters
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Secondary Explore Block: Hotels and Diners */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-slate-200 dark:border-slate-800 pt-8">
+                    
+                    {/* Hotels Section */}
+                    <div className="bg-slate-50 dark:bg-slate-900/30 p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800 space-y-4">
+                      <div>
+                        <span className="text-[#d97706] text-[10px] font-bold tracking-widest block uppercase font-mono">Boutique & Heritage Resorts</span>
+                        <h3 className="text-xl font-display font-medium text-slate-900 dark:text-white">Recommended Places to Stay</h3>
+                      </div>
+                      <div className="space-y-4">
+                        {HOTELS_DATA.map(ht => (
+                          <div key={ht.id} className="bg-white dark:bg-slate-950/20 p-4 rounded-2xl border border-slate-100 dark:border-slate-850 flex items-start gap-4 hover:border-emerald-500/20 transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-xl shrink-0">🏨</div>
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{ht.name}</h4>
+                                <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded">{ht.priceRange}</span>
+                              </div>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{ht.description}</p>
+                              <div className="flex flex-wrap gap-1 mt-1.5">
+                                {ht.amenities.slice(0, 3).map((am, i) => (
+                                  <span key={i} className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-650 dark:text-slate-350 px-2 py-0.5 rounded-full font-mono">{am}</span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Restaurants Section */}
+                    <div className="bg-slate-50 dark:bg-slate-900/30 p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800 space-y-4">
+                      <div>
+                        <span className="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold tracking-widest block uppercase font-mono">Local Spice Gastronomy</span>
+                        <h3 className="text-xl font-display font-medium text-slate-900 dark:text-white">Sri Lankan Claypot Banquets</h3>
+                      </div>
+                      <div className="space-y-4">
+                        {RESTAURANTS_DATA.map(rt => (
+                          <div key={rt.id} className="bg-white dark:bg-slate-950/20 p-4 rounded-2xl border border-slate-100 dark:border-slate-850 flex items-start gap-4 hover:border-emerald-500/20 transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-xl shrink-0">🍛</div>
+                            <div className="space-y-1">
+                              <h4 className="text-sm font-bold text-slate-900 dark:text-white">{rt.name}</h4>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{rt.description}</p>
+                              <div className="flex flex-wrap gap-1 mt-1.5">
+                                {rt.specialties.map((sp, i) => (
+                                  <span key={i} className="text-[9px] bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full font-mono">{sp}</span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+              )}
+
+              {/* ------------ TAB 2: DETAILED ITINERARY PLANNER ------------ */}
+              {activeTab === "planner" && (
+                <div className="space-y-8 max-w-4xl mx-auto">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 md:p-8 rounded-3xl space-y-6 shadow-sm">
+                    <div>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-mono text-[10px] uppercase font-bold tracking-widest">Interactive Router Tool</span>
+                      <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white">Build Your Personalized Sri Lankan Itinerary</h3>
+                      <p className="text-xs text-slate-500 mt-1">Select your duration and prime focal points to generate day-by-day sightseeing guidelines.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] text-slate-450 uppercase block font-bold">Planned Duration (Days)</label>
+                        <select 
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-3 rounded-xl text-slate-800 dark:text-white outline-none"
+                          value={plannerDays}
+                          onChange={(e) => setPlannerDays(parseInt(e.target.value))}
+                        >
+                          <option value={3}>3 Days - Express Highlights</option>
+                          <option value={5}>5 Days - Classic Southern & Highlands</option>
+                          <option value={7}>7 Days - Comprehensive Explorer</option>
+                          <option value={10}>10 Days - Depth Nomad Experience</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] text-slate-450 uppercase block font-bold">Activity Focus Vibe</label>
+                        <select 
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-3 rounded-xl text-slate-800 dark:text-white outline-none"
+                          value={plannerFocus}
+                          onChange={(e) => setPlannerFocus(e.target.value)}
+                        >
+                          <option value="ADVENTURE">💧 Waterfalls, Safaris & Hike Trails</option>
+                          <option value="BEACH">🏖️ Golden Coasts & Surf Towns</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={generateItinerary}
+                      className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold font-sans py-3 rounded-xl text-sm transition-all shadow-md cursor-pointer uppercase tracking-wider"
+                    >
+                      Generate Custom Itinerary Route
+                    </button>
+                  </div>
+
+                  {plannerPlan && (
+                    <div className="space-y-6">
+                      <h4 className="text-md font-sans font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                        📅 Your Generated {plannerDays}-Day Trip Plan ({plannerFocus === "ADVENTURE" ? "Eco Adventure" : "Coastal Leisure"})
+                      </h4>
+                      <div className="space-y-4">
+                        {plannerPlan.map(day => (
+                          <div key={day.day} className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-5 rounded-2xl flex flex-col sm:flex-row gap-4">
+                            <div className="sm:w-24 shrink-0 text-center sm:border-r border-slate-250 dark:border-slate-800 py-2">
+                              <span className="text-[10px] block font-bold font-mono tracking-widest text-[#d97706] uppercase">STAGE</span>
+                              <span className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">Day {day.day}</span>
+                            </div>
+                            <div className="space-y-2 flex-1 text-xs sm:pl-2">
+                              <div>
+                                <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono block text-[9px] uppercase tracking-wider">Morning Activities</span>
+                                <p className="text-slate-800 dark:text-slate-200 font-medium">{day.morning}</p>
+                              </div>
+                              <div>
+                                <span className="font-bold text-amber-600 dark:text-amber-400 font-mono block text-[9px] uppercase tracking-wider">Afternoon Sightseeing</span>
+                                <p className="text-slate-800 dark:text-slate-200 font-medium">{day.afternoon}</p>
+                              </div>
+                              <div>
+                                <span className="font-bold text-slate-400 font-mono block text-[9px] uppercase tracking-wider">Evening Logistics</span>
+                                <p className="text-slate-650 dark:text-slate-450 font-medium">{day.evening}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="bg-emerald-500/10 border border-emerald-500/20 px-5 py-4 rounded-2xl flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-450 font-medium">
+                        <span>💡 Export this schedule route checklist offline!</span>
+                        <button
+                          onClick={() => {
+                            let text = `MY SRI LANKA TRIP CHECKLIST\n---------------------\nFocus: ${plannerFocus}\nDuration: ${plannerDays} Days\n\n`;
+                            plannerPlan.forEach(d => {
+                              text += `DAY ${d.day}:\n- Morning: ${d.morning}\n- Afternoon: ${d.afternoon}\n- Evening: ${d.evening}\n\n`;
+                            });
+                            navigator.clipboard.writeText(text);
+                            alert("Plan textual schedule copied to clipboard! Paste it into your personal notes.");
+                          }}
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                        >
+                          Copy Schedule Texto
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ------------ TAB 3: GUEST LOGS & PHOTO FEED ------------ */}
+              {activeTab === "reviews" && (
+                <div className="space-y-8 animate-fadeIn">
+                  
+                  {/* Photo Showcase Section */}
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 rounded-3xl space-y-4 shadow-sm">
+                    <div>
+                      <h3 className="text-base font-sans font-bold text-slate-800 dark:text-slate-200">
+                        📸 Preselected Verified Community Photo Showcase
+                      </h3>
+                      <p className="text-xs text-slate-400">Captured and submitted by verified high-latitude guests</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {STATIC_PHOTOS.map(x => (
+                        <div key={x.id} className="group relative rounded-2xl overflow-hidden aspect-square border border-slate-200/40 dark:border-slate-800">
+                          <img src={x.url} alt={x.place} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 text-white">
+                            <span className="text-[10px] uppercase font-bold text-amber-300">{x.place}</span>
+                            <p className="text-[11px] leading-tight text-slate-200">{x.desc}</p>
+                            <span className="text-[9px] text-slate-400 mt-1">Submitted by {x.author}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Reviews submit form & feed layout */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    {/* Live nomads feed list */}
+                    <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 rounded-3xl space-y-6">
+                      <div>
+                        <h3 className="text-base font-sans font-bold text-slate-800 dark:text-slate-200">
+                          💬 Global Nomad Broadcaster Stream
+                        </h3>
+                        <p className="text-xs text-slate-450">Active comments from backpackers, cliff jumpers, and hotel guests</p>
+                      </div>
+
+                      <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                        
+                        {/* Dynamic submitted reviews */}
+                        {userReviews.map((rev) => (
+                          <div key={rev.id} className="bg-slate-50/50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-2">
+                            <div className="flex justify-between items-center text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">Verified Guest Log</span>
+                                <span className="text-slate-450">• By {rev.userName}</span>
+                              </div>
+                              <span className="font-mono text-[#d97706] bg-amber-500/10 px-2 py-0.5 rounded">{"★".repeat(rev.rating)}</span>
+                            </div>
+                            <span className="text-[10px] block font-bold uppercase tracking-wider text-slate-550 dark:text-slate-350">Landmark: {rev.placeName}</span>
+                            <p className="text-xs text-slate-650 dark:text-slate-300 leading-relaxed font-sans">{rev.comment}</p>
+                            <span className="text-[9px] text-slate-400 font-mono block mt-1">Shared time: {rev.date}</span>
+                          </div>
+                        ))}
+
+                        {/* Preset Verified static reviews */}
+                        <div className="bg-slate-50/50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-2">
+                          <div className="flex justify-between items-center text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">Theresa G. (Munich) 🇩🇪</span>
+                            </div>
+                            <span className="font-mono text-[#d97706] bg-amber-500/10 px-2 py-0.5 rounded">★★★★★</span>
+                          </div>
+                          <p className="text-xs text-slate-650 dark:text-slate-300 leading-relaxed">Absolutely breathtaking hike! We did a scenic early climb above Ella rock. Take a light windbreaker jacket and go at 6:30 AM before the sun gets too sharp.</p>
+                          <span className="text-[9px] text-slate-400 font-mono block mt-1">Shared time: June 2026</span>
+                        </div>
+
+                        <div className="bg-slate-50/50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-2">
+                          <div className="flex justify-between items-center text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">Alexander S. (Vienna) 🇦🇹</span>
+                            </div>
+                            <span className="font-mono text-[#d97706] bg-amber-500/10 px-2 py-0.5 rounded">★★★★★</span>
+                          </div>
+                          <p className="text-xs text-slate-650 dark:text-slate-300 leading-relaxed">Ramboda falls view is incredible! The local platform path is well guarded. We had delicious red rice buffet at the nearby restaurant overlooking tiers of water.</p>
+                          <span className="text-[9px] text-slate-400 font-mono block mt-1">Shared time: May 2026</span>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    {/* Submit Review Panel */}
+                    <div className="lg:col-span-4 bg-slate-50 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 rounded-3xl">
+                      <form onSubmit={submitReview} className="space-y-4">
+                        <div>
+                          <h4 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">✍️ Broadcast Nomad Log</h4>
+                          <p className="text-xs text-slate-500 mt-0.5">Share your real travel scores with other international visitors online.</p>
+                        </div>
+
+                        <div className="space-y-3 font-sans text-xs">
+                          <div>
+                            <label className="text-[9px] font-bold text-slate-450 block uppercase mb-1">Select Target Landmark</label>
+                            <select 
+                              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-2.5 rounded-xl outline-none text-slate-800 dark:text-white"
+                              value={reviewPlace}
+                              onChange={(e) => setReviewPlace(e.target.value)}
+                            >
+                              <option value="">-- Choose place --</option>
+                              {PLACES_DATA.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="text-[9px] font-bold text-slate-455 block uppercase mb-1">Your Name & Homeland</label>
+                            <input 
+                              type="text" 
+                              placeholder="e.g. BackpackerNisha (Colombo)" 
+                              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-855 p-2.5 rounded-xl outline-none text-slate-800 dark:text-white"
+                              value={reviewUser}
+                              onChange={(e) => setReviewUser(e.target.value)}
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[9px] font-bold text-slate-450 block uppercase mb-1">Rating Score</label>
+                            <select 
+                              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 p-2.5 rounded-xl outline-none text-slate-800 dark:text-white font-mono"
+                              value={reviewStars}
+                              onChange={(e) => setReviewStars(e.target.value)}
+                            >
+                              <option value="5">⭐⭐⭐⭐⭐ (5 - Superb)</option>
+                              <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                              <option value="3">⭐⭐⭐ (3 - Okay)</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="text-[9px] font-bold text-slate-450 block uppercase mb-1">Your Review Statement</label>
+                            <textarea 
+                              rows="4" 
+                              placeholder="Speak about stairs condition, wildlife sightings, budget costs, local guards, or tea hotel tastes..."
+                              className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-855 p-2.5 rounded-xl outline-none text-slate-800 dark:text-white"
+                              value={reviewComment}
+                              onChange={(e) => setReviewComment(e.target.value)}
+                            />
+                          </div>
+                        </div>
+
+                        <button 
+                          type="submit"
+                          className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs font-bold py-3 rounded-xl transition-all uppercase tracking-wider cursor-pointer shadow"
+                        >
+                          Broadcast Nomad Review Check
+                        </button>
+                      </form>
+                    </div>
+
+                  </div>
+                </div>
+              )}
+
+              {/* ------------ TAB 4: eVISA AND TRAVEL TIPS ------------ */}
+              {activeTab === "tips" && (
+                <div className="space-y-8 max-w-4xl mx-auto">
+                  
+                  {/* Dynamic widgets row (Currency and Budget estimate) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Standalone Currency Estimator */}
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 rounded-3xl space-y-4 shadow-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">💱</span>
+                        <h4 className="text-sm font-sans font-bold text-slate-900 dark:text-white">LKR exchange estimator (1 USD ≈ 300 LKR)</h4>
+                      </div>
+                      <div className="space-y-3 text-xs font-mono">
+                        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200/40 dark:border-slate-800">
+                          <span className="text-slate-400">USD $</span>
+                          <input 
+                            type="number" 
+                            defaultValue="10" 
+                            placeholder="Amount in USD"
+                            id="converter-input-usd"
+                            onChange={(e) => {
+                              const lkrVal = parseFloat(e.target.value) * 300;
+                              document.getElementById("converter-output-lkr").innerText = isNaN(lkrVal) ? "0.00" : lkrVal.toFixed(2);
+                            }}
+                            className="bg-transparent border-none outline-none text-slate-705 dark:text-slate-300 w-full text-right"
+                          />
+                        </div>
+                        <div className="text-slate-450 flex justify-between px-1">
+                          <span>Converted:</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400"><span id="converter-output-lkr">3000.00</span> LKR (approx)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Standalone Route Cost Calculator */}
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 rounded-3xl space-y-4 shadow-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">💰</span>
+                        <h4 className="text-sm font-sans font-bold text-slate-900 dark:text-white">Rough Budget Planner</h4>
+                      </div>
+                      <div className="space-y-2 text-xs font-sans">
+                        <div className="flex justify-between text-slate-500">
+                          <span>Nomad backpack daily:</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">$40 - $60 / day</span>
+                        </div>
+                        <div className="flex justify-between text-slate-500">
+                          <span>Mid-range boutique:</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">$80 - $150 / day</span>
+                        </div>
+                        <div className="flex justify-between text-slate-500 pb-2 border-b border-slate-100 dark:border-slate-800">
+                          <span>Luxury resort stay:</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">$250+ / day</span>
+                        </div>
+                        <p className="text-[10px] text-slate-450 leading-relaxed">Includes budget for tuk-tuk transport, regional entry tickets, local rice curry diners and hotel taxes.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* High Quality ETA guidelines */}
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-6 md:p-8 rounded-3xl space-y-6 shadow-sm">
+                    <div>
+                      <span className="bg-amber-500/10 text-amber-700 dark:text-amber-400 font-mono text-[9px] px-2.5 py-1 rounded-full uppercase tracking-wider font-bold">Immigration Policy 2026</span>
+                      <h3 className="text-2xl font-display font-medium text-slate-950 dark:text-white mt-2.5">eVisa ETA Tourists Entry Protocol</h3>
+                      <p className="text-xs text-slate-500 mt-1">Comprehensive guideline regarding short-term tourist permits for the Democratic Socialist Republic of Sri Lanka.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-sans">
+                      <div className="p-4 bg-slate-50 dark:bg-slate-955/30 rounded-2xl space-y-1.5 border border-slate-200/60 dark:border-slate-800">
+                        <span className="text-xl">📄</span>
+                        <h4 className="font-bold text-slate-900 dark:text-white">Government Portal</h4>
+                        <p className="text-slate-500 text-[11px] leading-relaxed">Always declare and apply using the official government website and bypass third-party middle agencies.</p>
+                      </div>
+                      <div className="p-4 bg-slate-50 dark:bg-slate-955/30 rounded-2xl space-y-1.5 border border-slate-200/60 dark:border-slate-800">
+                        <span className="text-xl">⏱️</span>
+                        <h4 className="font-bold text-slate-900 dark:text-white">Validation Period</h4>
+                        <p className="text-slate-500 text-[11px] leading-relaxed">Most tourist approvals are processed within 24 to 48 hours, granting 30 or 60 days of legal double-entry status.</p>
+                      </div>
+                      <div className="p-4 bg-slate-50 dark:bg-slate-955/30 rounded-2xl space-y-1.5 border border-slate-200/60 dark:border-slate-800">
+                        <span className="text-xl">📌</span>
+                        <h4 className="font-bold text-slate-900 dark:text-white">Document Check</h4>
+                        <p className="text-slate-500 text-[11px] leading-relaxed">Keep your printed copy, valid passport (>6 months margin), and return flight tickets handy at customs counters.</p>
+                      </div>
+                    </div>
+
+                    {/* Cultural Etiquette Tips */}
+                    <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                      <h4 className="text-sm font-sans font-bold text-slate-900 dark:text-white uppercase tracking-widest block">🕌 Strict Cultural Respect Guides</h4>
+                      <ul className="text-xs text-slate-500 space-y-2 list-disc pl-5">
+                        <li><strong>Temple attire:</strong> Keep shoulders and knees fully covered when visiting sacred structures. Always remove footwear/hats before stepping into complexes.</li>
+                        <li><strong>Buddha Statues:</strong> Never stand with your back facing a Buddha statue to take selfies, as it is considered highly disrespectful.</li>
+                        <li><strong>Wildlife interaction:</strong> Avoid touching or harassing wild marine turtles on coastal beaches. Never supply human snacks to wild elephants on the roadside.</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* ------------ TAB 5: BLOG ENTRIES------------ */}
+              {activeTab === "blog" && (
+                <div className="space-y-8 max-w-4xl mx-auto">
+                  <div className="space-y-3">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-extrabold uppercase block tracking-wider">CEYLON JOURNALISTS STREAM</span>
+                    <h2 className="text-3xl font-display font-bold text-slate-900 dark:text-white">Nomadic Chronicles & Travel Blog</h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans">
+                    
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-5 rounded-3xl space-y-4">
+                      <div className="h-44 rounded-2xl bg-slate-100 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1545167622-3a6ac756afa4?auto=format&fit=crop&w=500&q=80" className="w-full h-full object-cover" />
+                        <span className="absolute bottom-2.5 left-2.5 bg-emerald-650 text-[9px] uppercase tracking-widest font-bold bg-[#047857] text-white px-2 py-0.5 rounded">Highlands</span>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[10px] text-slate-400 font-mono">June 2026 • 5 mins read</span>
+                        <h4 className="font-bold text-sm text-slate-900 dark:text-white hover:text-emerald-500 cursor-pointer">The Magic Kandy-to-Ella Train Ride: Pro Seats Booking Manual</h4>
+                        <p className="text-xs text-slate-500 leading-relaxed">Discover why booking the third-class observation deck gets you the absolute best photography hanging off the train doors through high mountain valleys.</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-5 rounded-3xl space-y-4">
+                      <div className="h-44 rounded-2xl bg-slate-100 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=500&q=80" className="w-full h-full object-cover" />
+                        <span className="absolute bottom-2.5 left-2.5 bg-emerald-650 text-[9px] uppercase tracking-widest font-bold bg-[#b45309] text-white px-2 py-0.5 rounded">Wildlife</span>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[10px] text-slate-400 font-mono">May 2026 • 8 mins read</span>
+                        <h4 className="font-bold text-sm text-slate-900 dark:text-white hover:text-emerald-500 cursor-pointer">Tracing Wild Leopards in Yala: Morning vs. Afternoon Session Checklist</h4>
+                        <p className="text-xs text-slate-500 leading-relaxed">Our local crew analyzes wildlife activity logs, dry temperatures, and ranger notes to determine the optimal hours to spot elusive leopards in Block 1.</p>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              )}
+
+            </main>
+
+            {/* ==================== DETAIL PREVIEW MODAL ==================== */}
+            {selectedPlace && (
+              <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar border border-slate-200 dark:border-slate-800 font-sans shadow-2xl relative">
+                  
+                  {/* Close button */}
+                  <button 
+                    onClick={() => setSelectedPlace(null)}
+                    className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-950/60 hover:bg-slate-950 flex items-center justify-center text-white cursor-pointer"
+                  >
+                    ×
+                  </button>
+
+                  <div className="h-64 relative overflow-hidden">
+                    <img src={selectedPlace.imageUrls[0]} className="w-full h-full object-cover" alt={selectedPlace.name} />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent flex items-end p-6">
+                      <div>
+                        <span className="text-emerald-400 uppercase tracking-widest font-bold text-[10px] font-mono">{selectedPlace.category}</span>
+                        <h3 className="text-xl md:text-2xl font-display font-bold text-white mt-1">{selectedPlace.name}</h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-6 md:p-8 space-y-6 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-4 text-slate-450 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+                      <span>📌 Region: <strong className="text-slate-800 dark:text-slate-205">{selectedPlace.location}</strong></span>
+                      <span className="text-amber-500 font-mono font-bold">★ {selectedPlace.rating} ({selectedPlace.reviewsCount} reviews)</span>
+                    </div>
+
+                    <div className="space-y-2">
+                      <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">Destination Profile</h4>
+                      <p className="text-slate-500 leading-relaxed">{selectedPlace.description}</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200/40 dark:border-slate-800">
+                      <div>
+                        <span className="text-slate-400 block pb-1 uppercase font-mono text-[9px]">Entrance Fees:</span>
+                        <strong className="text-slate-800 dark:text-slate-200">{selectedPlace.entranceFee}</strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block pb-1 uppercase font-mono text-[9px]">Best time to visit:</span>
+                        <strong className="text-slate-800 dark:text-slate-200">{selectedPlace.bestTime}</strong>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">💡 Visitor Tips & Etiquettes</h4>
+                      <ul className="list-disc pl-5 text-slate-500 space-y-1.5 leading-relaxed">
+                        {selectedPlace.tips ? selectedPlace.tips.map((tip, i) => (
+                          <li key={i}>{tip}</li>
+                        )) : <li>Dress modestly and carry plenty of bottled water/sunscreen.</li>}
+                      </ul>
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 text-sm">
+                      <button 
+                        onClick={() => toggleFavorite(selectedPlace.id)}
+                        className={`px-4 py-2 rounded-xl border font-semibold ${favorites.includes(selectedPlace.id) ? "bg-red-500/10 border-red-500 text-red-600" : "bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-350"}`}
+                      >
+                        {favorites.includes(selectedPlace.id) ? "❤️ Added with Love" : "🤍 Add to Wishlist"}
+                      </button>
+                      <button 
+                        onClick={() => {
+                          const placeName = selectedPlace.name;
+                          setReviewPlace(placeName);
+                          setActiveTab("reviews");
+                          setSelectedPlace(null);
+                        }}
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-xl"
+                      >
+                        Write review
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* ==================== PORTAL FOOTER ==================== */}
+            <footer className="bg-slate-900 text-slate-400 text-xs py-10 border-t border-slate-800 font-sans mt-16">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                  <h4 className="text-white font-display font-semibold text-sm">Visit Sri Lanka Standalone Guide</h4>
+                  <p className="text-[11px] text-slate-500 mt-1">© 2026 VISITSRILANKAGUIDE.COM. All rights reserved. Made standalone with absolute premium offline-first portability.</p>
+                </div>
+                <div className="flex gap-4">
+                  <span className="text-[10px] text-emerald-400 font-mono">● STABLE VERSION</span>
+                  <span className="text-[10px] text-slate-500 font-mono">PORTABLE COMPRESSED BUILD</span>
+                </div>
+              </div>
+            </footer>
+
+            {/* ==================== SIMULATED CHAT ASSISTANT WIDGET ==================== */}
+            <div className="fixed bottom-6 right-6 z-40">
+              
+              {/* Launcher circle */}
+              <button
+                onClick={() => setChatOpen(!chatOpen)}
+                className="w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl flex items-center justify-center text-2xl cursor-pointer"
+                title="Launch Travel Assistant"
+              >
+                {chatOpen ? "×" : "💬"}
+              </button>
+
+              {/* Chat panel */}
+              {chatOpen && (
+                <div className="absolute bottom-16 right-0 w-80 max-w-[90vw] h-96 bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col justify-between overflow-hidden font-sans">
+                  
+                  {/* Chat header */}
+                  <div className="bg-emerald-600 p-4 text-white">
+                    <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-200">LOCAL CELEY TRIP COGNITION</h4>
+                    <span className="text-sm font-bold block mt-0.5">Simulated Ceylon AI Guide</span>
+                  </div>
+
+                  {/* Message stack */}
+                  <div className="flex-1 p-3 space-y-2.5 overflow-y-auto custom-scrollbar text-[11px]">
+                    {chatMessages.map((msg, i) => (
+                      <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`p-2.5 max-w-[85%] rounded-2xl ${msg.role === 'user' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-950 text-slate-805 dark:text-slate-300'}`}>
+                          {msg.text}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Msg input */}
+                  <form onSubmit={handleSendChatMessage} className="p-2 border-t border-slate-100 dark:border-slate-805/80 flex items-center gap-1">
+                    <input 
+                      type="text" 
+                      placeholder="Ask about water safety, trains..." 
+                      className="bg-transparent text-[11px] p-2 flex-1 outline-none text-slate-800 dark:text-white"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                    />
+                    <button 
+                      type="submit"
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-[10px] font-bold"
+                    >
+                      SEND
+                    </button>
+                  </form>
+
+                </div>
+              )}
+
+            </div>
+
+          </div>
+        );
+      }
+
+      // Render the Applet
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>

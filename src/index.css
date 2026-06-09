@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Georgia", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: "Georgia", Georgia, serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Natural Tones custom colors */
+  --color-natural-bg: #fdfbf7;
+  --color-natural-text: #1a2e2a;
+  --color-natural-tropical: #065f46;
+  --color-natural-ocean: #075985;
+  --color-natural-sunset: #d97706;
+  --color-natural-sand: #f3f4f1;
+  --color-natural-sand-light: #fbfbfa;
+  --color-natural-sand-dark: #e8e7e1;
+
+  /* Redefine slate, emerald, amber, zinc to match the Natural Tones palette */
+  --color-slate-50: #fdfbf7;
+  --color-slate-100: #f3f1ea;
+  --color-slate-200: #e8e5db;
+  --color-slate-300: #d6d2c4;
+  --color-slate-400: #b0aa99;
+  --color-slate-500: #8a8270;
+  --color-slate-600: #696253;
+  --color-slate-700: #4e483d;
+  --color-slate-800: #353028;
+  --color-slate-900: #1a2e2a;
+  --color-slate-950: #121e1c;
+
+  --color-emerald-50: #f2f7f4;
+  --color-emerald-100: #e3eee8;
+  --color-emerald-250: #c2dfd1;
+  --color-emerald-200: #c2dfd1;
+  --color-emerald-300: #93c6af;
+  --color-emerald-400: #5da483;
+  --color-emerald-500: #065f46;
+  --color-emerald-600: #065f46;
+  --color-emerald-700: #044b37;
+  --color-emerald-800: #033a2a;
+  --color-emerald-900: #022b20;
+  --color-emerald-950: #011d15;
+
+  --color-amber-50: #fefaf0;
+  --color-amber-100: #fdf3da;
+  --color-amber-200: #fbe2b1;
+  --color-amber-300: #f8ca7e;
+  --color-amber-400: #f4aa47;
+  --color-amber-500: #d97706;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+
+  --color-zinc-50: #f9f8f5;
+  --color-zinc-100: #f3f1ea;
+  --color-zinc-200: #e8e5db;
+  --color-zinc-300: #d6d2c4;
+  --color-zinc-400: #b0aa99;
+  --color-zinc-500: #8a8270;
+  --color-zinc-600: #696253;
+  --color-zinc-700: #4e483d;
+  --color-zinc-800: #353028;
+  --color-zinc-900: #1a2e2a;
+  --color-zinc-950: #121e1c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
